@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Who wants to be a Conditionalirie?</title>
+  <style>
+    :root{
+      --bg1:#070A12;
+      --bg2:#0C1230;
+      --card:#0e1738cc;
+      --card2:#0f1d44cc;
+      --stroke:#2b3b78;
+      --text:#eaf0ff;
+      --muted:#b8c4ff;
+      --good:#35ff9b;
+      --bad:#ff4d6d;
+      --warn:#ffd166;
+      --accent:#7c5cff;
+      --accent2:#23b9ff;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --btn-radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 900px at 15% 15%, rgba(124,92,255,.28), transparent 55%),
+        radial-gradient(1000px 800px at 85% 25%, rgba(35,185,255,.22), transparent 55%),
+        radial-gradient(900px 700px at 50% 85%, rgba(53,255,155,.12), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:28px 18px 34px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:14px;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .brand h1{
+      font-size:18px;
+      margin:0;
+      letter-spacing:.2px;
+      font-weight:800;
+    }
+    .brand .sub{
+      font-size:12px;
+      color:var(--muted);
+      opacity:.95;
+    }
+
+    .pillrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+      min-width: 150px;
+    }
+    .pill b{ font-size:12px; letter-spacing:.3px; }
+    .pill span{
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+      margin-left:auto;
+    }
+    .pill .dot{
+      width:10px;height:10px;border-radius:50%;
+      background:rgba(255,255,255,.25);
+      box-shadow: 0 0 14px rgba(255,255,255,.15);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+      .pill{ min-width: 0; }
+      .pillrow{ justify-content:flex-start; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.09);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .cardHeader{
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(90deg, rgba(124,92,255,.16), rgba(35,185,255,.10), transparent);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .roundTitle{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .roundTitle .rt1{
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size:14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .roundTitle .rt2{
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .tag{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--muted);
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    button{
+      font-family:var(--sans);
+      border:none;
+      cursor:pointer;
+      border-radius: var(--btn-radius);
+      padding:10px 12px;
+      font-weight:700;
+      color:var(--text);
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.10);
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, opacity .12s ease;
+      user-select:none;
+    }
+    button:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+    button:active{ transform: translateY(0px) scale(.99); }
+    button:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+    .btnPrimary{
+      background: linear-gradient(180deg, rgba(124,92,255,.38), rgba(124,92,255,.18));
+      border-color: rgba(124,92,255,.35);
+    }
+    .btnPrimary:hover{ background: linear-gradient(180deg, rgba(124,92,255,.46), rgba(124,92,255,.22)); }
+    .btnDanger{
+      background: linear-gradient(180deg, rgba(255,77,109,.35), rgba(255,77,109,.14));
+      border-color: rgba(255,77,109,.35);
+    }
+    .btnGhost{
+      background: rgba(255,255,255,.04);
+    }
+
+    .panel{
+      padding:16px;
+    }
+
+    .questionBox{
+      background: linear-gradient(180deg, rgba(12,18,48,.35), rgba(0,0,0,.10));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding:14px 14px 12px;
+      margin-bottom:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .questionBox::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(400px 160px at 15% 0%, rgba(35,185,255,.25), transparent 55%),
+                  radial-gradient(400px 160px at 85% 0%, rgba(124,92,255,.22), transparent 55%);
+      opacity:.65;
+      pointer-events:none;
+    }
+    .questionMeta{
+      position:relative;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .qIndex{
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+    }
+    .timerRow{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width: 220px;
+      flex:1;
+      justify-content:flex-end;
+    }
+    .timer{
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+      min-width: 88px;
+      text-align:right;
+    }
+    .bar{
+      height:10px;
+      flex:1;
+      min-width: 150px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width:100%;
+      background: linear-gradient(90deg, rgba(53,255,155,.9), rgba(35,185,255,.9), rgba(124,92,255,.9));
+      border-radius:999px;
+      transition: width .3s linear;
+    }
+
+    .qText{
+      position:relative;
+      font-size:18px;
+      line-height:1.25;
+      font-weight:800;
+      letter-spacing:.1px;
+      margin:0 0 2px 0;
+    }
+    .qHint{
+      position:relative;
+      margin:8px 0 0 0;
+      font-size:12px;
+      color:var(--muted);
+      opacity:.9;
+    }
+
+    .answers{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 640px){
+      .answers{ grid-template-columns: 1fr; }
+      .timerRow{ min-width: unset; width:100%; justify-content:space-between; }
+      .timer{ text-align:left; }
+    }
+    .ansBtn{
+      text-align:left;
+      padding:12px 12px;
+      border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      position:relative;
+      overflow:hidden;
+    }
+    .ansBtn::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(300px 120px at 20% 0%, rgba(35,185,255,.12), transparent 60%),
+                  radial-gradient(300px 120px at 80% 0%, rgba(124,92,255,.10), transparent 60%);
+      opacity:.7;
+      pointer-events:none;
+    }
+    .ansBtn .row{
+      position:relative;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .ansBtn .letter{
+      width:28px;
+      height:28px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      font-family:var(--mono);
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      flex:0 0 auto;
+    }
+    .ansBtn .txt{
+      font-size:14px;
+      line-height:1.25;
+      font-weight:700;
+    }
+    .ansBtn.correct{
+      border-color: rgba(53,255,155,.55);
+      background: linear-gradient(180deg, rgba(53,255,155,.18), rgba(255,255,255,.03));
+      box-shadow: 0 0 0 1px rgba(53,255,155,.15), 0 14px 40px rgba(53,255,155,.08);
+    }
+    .ansBtn.wrong{
+      border-color: rgba(255,77,109,.55);
+      background: linear-gradient(180deg, rgba(255,77,109,.18), rgba(255,255,255,.03));
+      box-shadow: 0 0 0 1px rgba(255,77,109,.15), 0 14px 40px rgba(255,77,109,.08);
+    }
+
+    .sidebar .panel{
+      padding:14px 14px 16px;
+    }
+
+    .statGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .stat{
+      padding:12px;
+      border-radius:16px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .stat .k{
+      font-size:11px;
+      color:var(--muted);
+      font-family:var(--mono);
+      letter-spacing:.2px;
+    }
+    .stat .v{
+      font-size:18px;
+      font-weight:900;
+      margin-top:6px;
+      letter-spacing:.2px;
+    }
+
+    .lives{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .heart{
+      width:18px;height:18px;
+      display:inline-block;
+      filter: drop-shadow(0 6px 10px rgba(255,77,109,.25));
+      opacity:.95;
+    }
+    .heart.dead{ opacity:.25; filter:none; }
+
+    .lifelines{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:10px;
+    }
+    .lifelineBtn{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 12px;
+      border-radius:16px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.09);
+    }
+    .lifelineBtn .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .lifelineBtn .name{
+      font-weight:900;
+      font-size:13px;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .lifelineBtn .desc{
+      font-size:11px;
+      color:var(--muted);
+      line-height:1.2;
+    }
+    .lifelineBtn .badge{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(124,92,255,.20);
+      border:1px solid rgba(124,92,255,.25);
+      color: #dcd6ff;
+      flex:0 0 auto;
+    }
+    .lifelineBtn.used{
+      opacity:.50;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom:18px;
+      max-width:min(740px, calc(100% - 24px));
+      background: rgba(10,14,32,.78);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 16px;
+      padding:12px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      display:none;
+      align-items:flex-start;
+      gap:10px;
+      z-index:50;
+    }
+    .toast.show{ display:flex; animation: pop .22s ease-out; }
+    @keyframes pop{
+      from{ transform: translateX(-50%) translateY(10px); opacity:0; }
+      to{ transform: translateX(-50%) translateY(0); opacity:1; }
+    }
+    .toast .icon{
+      width:26px;height:26px;border-radius:10px;
+      display:grid;place-items:center;
+      font-weight:900;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      flex:0 0 auto;
+    }
+    .toast .msg{
+      font-size:13px;
+      color:var(--text);
+      line-height:1.25;
+    }
+    .toast .msg b{ color:#fff; }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.55);
+      z-index:100;
+      padding:18px;
+    }
+    .modal.show{ display:flex; }
+    .modal .box{
+      width:min(760px, 100%);
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(10,14,32,.85);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .boxHeader{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(90deg, rgba(124,92,255,.18), rgba(35,185,255,.10), transparent);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .modal .boxHeader h2{
+      margin:0;
+      font-size:14px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .modal .content{
+      padding:16px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .poll{
+      margin-top:10px;
+      display:grid;
+      gap:10px;
+    }
+    .pollRow{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .pollRow .pl{
+      width:24px;
+      font-family:var(--mono);
+      color:var(--muted);
+      font-weight:800;
+      text-align:center;
+    }
+    .pollRow .pb{
+      flex:1;
+      height:12px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .pollRow .pb i{
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(35,185,255,.9), rgba(124,92,255,.9));
+      border-radius:999px;
+      transition: width .55s ease;
+    }
+    .pollRow .pp{
+      width:48px;
+      font-family:var(--mono);
+      color:var(--muted);
+      text-align:right;
+    }
+
+    .footerNote{
+      margin-top:12px;
+      font-size:11px;
+      color:rgba(184,196,255,.85);
+      font-family:var(--mono);
+      letter-spacing:.15px;
+    }
+
+    canvas.confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:200;
+      display:none;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Who wants to be a Conditionalirie?</h1>
+        <div class="sub">10 rounds • 10 questions each • 2 lives per round • 60s per question • 3 lifelines total</div>
+      </div>
+
+      <div class="pillrow">
+        <div class="pill"><div class="dot"></div><b>Score</b><span id="scorePill">0</span></div>
+        <div class="pill"><div class="dot"></div><b>Round</b><span id="roundPill">—</span></div>
+        <div class="pill"><div class="dot"></div><b>Question</b><span id="questionPill">—</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- MAIN -->
+      <div class="card">
+        <div class="cardHeader">
+          <div class="roundTitle">
+            <div class="rt1" id="roundTitle">Ready to play?</div>
+            <div class="rt2">
+              <span class="tag" id="topicTag">Press Start</span>
+              <span class="tag" id="statusTag">Music + SFX via Web Audio</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="startBtn" class="btnPrimary">Start</button>
+            <button id="pauseBtn" class="btnGhost" disabled>Pause</button>
+            <button id="restartBtn" class="btnDanger">Restart</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="questionBox" id="questionBox">
+            <div class="questionMeta">
+              <div class="qIndex" id="qIndex">Round 1 • Q1/10</div>
+              <div class="timerRow">
+                <div class="bar" aria-label="time remaining"><i id="timeBar"></i></div>
+                <div class="timer" id="timerText">01:00</div>
+              </div>
+            </div>
+
+            <p class="qText" id="qText">Press <b>Start</b> to begin. Your “public” is waiting. (Probably.)</p>
+            <p class="qHint" id="qHint">Tip: Lifelines are one-use total across the whole 10 rounds. Choose wisely.</p>
+          </div>
+
+          <div class="answers" id="answers">
+            <!-- Answer buttons injected -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="card sidebar">
+        <div class="cardHeader">
+          <div class="roundTitle">
+            <div class="rt1">Game Dashboard</div>
+            <div class="rt2">
+              <span class="tag">2 Lives / Round</span>
+              <span class="tag">+10 / Correct</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="statGrid">
+            <div class="stat">
+              <div class="k">Lives (this round)</div>
+              <div class="v"><span id="livesText">❤❤</span></div>
+              <div class="lives" id="livesRow" aria-label="lives"></div>
+            </div>
+
+            <div class="stat">
+              <div class="k">Streak (just for flex)</div>
+              <div class="v"><span id="streakText">0</span></div>
+              <div class="footerNote">Streak doesn’t change score. It just roasts you if you break it.</div>
+            </div>
+
+            <div class="stat" style="grid-column:1 / -1;">
+              <div class="k">Round Progress</div>
+              <div class="v" style="font-size:14px;font-family:var(--mono);font-weight:800;color:var(--muted);">
+                <span id="progressLine">Round 0/10 • Question 0/10</span>
+              </div>
+              <div class="bar" style="margin-top:10px;height:12px;">
+                <i id="roundBar" style="width:0%;"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="lifelines">
+            <button id="lifeline5050" class="lifelineBtn">
+              <div class="left">
+                <div class="name">50:50</div>
+                <div class="desc">Removes 2 wrong options.</div>
+              </div>
+              <div class="badge" id="badge5050">AVAILABLE</div>
+            </button>
+
+            <button id="lifelineSwap" class="lifelineBtn">
+              <div class="left">
+                <div class="name">Change Question</div>
+                <div class="desc">Swap for another question in the same round.</div>
+              </div>
+              <div class="badge" id="badgeSwap">AVAILABLE</div>
+            </button>
+
+            <button id="lifelinePublic" class="lifelineBtn">
+              <div class="left">
+                <div class="name">Ask the Public</div>
+                <div class="desc">Simulated poll. Usually smarter than your “public” 😭</div>
+              </div>
+              <div class="badge" id="badgePublic">AVAILABLE</div>
+            </button>
+          </div>
+
+          <div class="footerNote">
+            Pro tip: Don’t panic. The correct answer will *not* always be A. I’m not that evil.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="icon" id="toastIcon">!</div>
+    <div class="msg" id="toastMsg">Toast</div>
+  </div>
+
+  <!-- Modal (Ask the Public) -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <div class="boxHeader">
+        <h2 id="modalTitle">Ask the Public</h2>
+        <button id="modalClose" class="btnGhost">Close</button>
+      </div>
+      <div class="content">
+        <div id="modalText">The public has spoken...</div>
+        <div class="poll" id="poll"></div>
+        <div class="footerNote">Disclaimer: This “public” is a simulated crowd of grammar nerds.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ==========================
+   DATA: 10 rounds × 10 = 100 unique questions
+   Each question has:
+   - q: question text
+   - options: array of 4 answers (strings)
+   - correct: exact correct string from options
+   - tip: optional hint
+========================== */
+
+const rounds = [
+  {
+    name: "Round 1 — Zero Conditional (facts, routines)",
+    topic: "Zero Conditional",
+    questions: [
+      { q: "If you ____ water to 100°C, it boils.", options: ["heat","heated","will heat","would heat"], correct:"heat", tip:"Zero conditional uses present simple in both clauses." },
+      { q: "If people ____ enough, they get sleepy.", options: ["don't sleep","didn't sleep","won't sleep","wouldn't sleep"], correct:"don't sleep" },
+      { q: "If you mix red and blue, you ____ purple.", options: ["get","got","will get","would get"], correct:"get" },
+      { q: "If it ____ in the desert, it’s unusual.", options: ["rains","rained","will rain","would rain"], correct:"rains" },
+      { q: "If you ____ too fast, you make more mistakes.", options: ["type","typed","will type","would type"], correct:"type" },
+      { q: "If the alarm ____ off, everyone hears it.", options: ["goes","went","will go","would go"], correct:"goes" },
+      { q: "If you ____ ice, it melts.", options: ["touch","touched","will touch","would touch"], correct:"touch" },
+      { q: "If students ____ attention, they learn more.", options: ["pay","paid","will pay","would pay"], correct:"pay" },
+      { q: "If you ____ sugar to coffee, it tastes sweeter.", options: ["add","added","will add","would add"], correct:"add" },
+      { q: "If a phone battery ____ low, the device slows down.", options: ["gets","got","will get","would get"], correct:"gets" },
+    ]
+  },
+  {
+    name: "Round 2 — First Conditional (real future)",
+    topic: "First Conditional",
+    questions: [
+      { q: "If it ____ tomorrow, we’ll stay home.", options:["rains","rained","will rain","would rain"], correct:"rains", tip:"First conditional: present simple + will." },
+      { q: "If you ____ now, you’ll catch the bus.", options:["leave","left","will leave","would leave"], correct:"leave" },
+      { q: "If she ____ hard, she’ll pass the exam.", options:["studies","studied","will study","would study"], correct:"studies" },
+      { q: "If they ____ late again, the teacher will be annoyed.", options:["arrive","arrived","will arrive","would arrive"], correct:"arrive" },
+      { q: "If I ____ enough money, I’ll buy that tablet keyboard.", options:["save","saved","will save","would save"], correct:"save" },
+      { q: "If we ____ the tickets today, we’ll get better seats.", options:["book","booked","will book","would book"], correct:"book" },
+      { q: "If he ____ you the link, will you download it?", options:["sends","sent","will send","would send"], correct:"sends" },
+      { q: "If you ____ the instructions, you won’t get lost.", options:["follow","followed","will follow","would follow"], correct:"follow" },
+      { q: "If the match ____ at 7, we’ll be on time.", options:["starts","started","will start","would start"], correct:"starts" },
+      { q: "If you ____ your homework tonight, you can relax later.", options:["finish","finished","will finish","would finish"], correct:"finish" },
+    ]
+  },
+  {
+    name: "Round 3 — Second Conditional (unreal present/future)",
+    topic: "Second Conditional",
+    questions: [
+      { q: "If I ____ more time, I would travel more.", options:["had","have","will have","had had"], correct:"had", tip:"Second conditional: if + past simple, would + base." },
+      { q: "If she ____ a car, she would drive to campus.", options:["had","has","will have","had had"], correct:"had" },
+      { q: "If we ____ closer, we would visit you often.", options:["lived","live","will live","had lived"], correct:"lived" },
+      { q: "If he ____ English fluently, he would get that job.", options:["spoke","speaks","will speak","had spoken"], correct:"spoke" },
+      { q: "If they ____ more confident, they would present better.", options:["were","are","will be","had been"], correct:"were" },
+      { q: "What would you do if you ____ the lottery?", options:["won","win","will win","had won"], correct:"won" },
+      { q: "If I ____ you, I would apologize.", options:["were","am","will be","had been"], correct:"were" },
+      { q: "If she ____ less sugar, she would feel better.", options:["ate","eats","will eat","had eaten"], correct:"ate" },
+      { q: "If we ____ a bigger room, we would practice more.", options:["had","have","will have","had had"], correct:"had" },
+      { q: "If he ____ earlier, he would avoid traffic.", options:["left","leaves","will leave","had left"], correct:"left" },
+    ]
+  },
+  {
+    name: "Round 4 — Third Conditional (unreal past)",
+    topic: "Third Conditional",
+    questions: [
+      { q: "If I ____ harder, I would have passed.", options:["had studied","studied","would study","have studied"], correct:"had studied", tip:"Third conditional: if + past perfect, would have + past participle." },
+      { q: "If they ____ earlier, they would have caught the train.", options:["had left","left","would leave","have left"], correct:"had left" },
+      { q: "If she ____ my message, she would have replied.", options:["had seen","saw","would see","has seen"], correct:"had seen" },
+      { q: "If we ____ the map, we wouldn’t have gotten lost.", options:["had checked","checked","would check","have checked"], correct:"had checked" },
+      { q: "If he ____ the keys, he wouldn’t have been locked out.", options:["had brought","brought","would bring","has brought"], correct:"had brought" },
+      { q: "If you ____ me, I would have helped you.", options:["had asked","asked","would ask","have asked"], correct:"had asked" },
+      { q: "If the team ____ more chances, they would have scored.", options:["had created","created","would create","have created"], correct:"had created" },
+      { q: "If I ____ the email, I would have remembered.", options:["had written down","wrote down","would write down","have written down"], correct:"had written down" },
+      { q: "If she ____ so fast, she wouldn’t have crashed.", options:["hadn't driven","didn't drive","wouldn't drive","hasn't driven"], correct:"hadn't driven" },
+      { q: "If we ____ earlier, we would have avoided the queue.", options:["had arrived","arrived","would arrive","have arrived"], correct:"had arrived" },
+    ]
+  },
+  {
+    name: "Round 5 — Mixed Conditionals (past ↔ present)",
+    topic: "Mixed Conditionals",
+    questions: [
+      { q: "If I ____ more confident as a kid, I ____ less nervous now.", options:["had been / would be","was / will be","had been / will be","were / would be"], correct:"had been / would be", tip:"Past condition causes present result." },
+      { q: "If she ____ her ankle last week, she ____ playing today.", options:["hadn't injured / would be","didn't injure / will be","hasn't injured / would be","hadn't injured / will"], correct:"hadn't injured / would be" },
+      { q: "If we ____ earlier, we ____ on time now.", options:["had left / would be","left / will be","had left / are","leave / would be"], correct:"had left / would be" },
+      { q: "If he ____ more disciplined, he ____ that job already.", options:["were / would have got","is / would get","was / will get","were / will have got"], correct:"were / would have got" },
+      { q: "If I ____ that course, I ____ working in education now.", options:["had taken / would be","took / will be","have taken / would be","had taken / will be"], correct:"had taken / would be" },
+      { q: "If they ____ the warning, they ____ in trouble now.", options:["had listened / wouldn't be","listened / won't be","listen / wouldn't be","had listened / won't be"], correct:"had listened / wouldn't be" },
+      { q: "If she ____ so late last night, she ____ tired now.", options:["hadn't slept / wouldn't be","didn't sleep / won't be","hasn't slept / wouldn't be","hadn't slept / won't be"], correct:"hadn't slept / wouldn't be" },
+      { q: "If I ____ more organized, I ____ lost my files yesterday.", options:["were / wouldn't have","am / won't have","was / won't have","were / won't have"], correct:"were / wouldn't have" },
+      { q: "If he ____ the bus, he ____ here by now.", options:["hadn't missed / wouldn't be","didn't miss / won't be","hasn't missed / wouldn't be","hadn't missed / won't be"], correct:"hadn't missed / wouldn't be" },
+      { q: "If we ____ that match, our confidence ____ higher today.", options:["had won / would be","won / will be","had won / will be","were winning / would be"], correct:"had won / would be" },
+    ]
+  },
+  {
+    name: "Round 6 — Unless / As long as / Provided that",
+    topic: "Conditionals with connectors",
+    questions: [
+      { q: "You won’t pass ____ you study.", options:["unless","if","provided","as long as"], correct:"unless", tip:"Unless = if not." },
+      { q: "You can borrow my notes ____ you return them tomorrow.", options:["as long as","unless","in case","despite"], correct:"as long as" },
+      { q: "We’ll go hiking ____ it rains heavily.", options:["unless","provided that","as long as","on condition that"], correct:"unless" },
+      { q: "I’ll help you ____ you tell me the truth.", options:["provided that","unless","in case","even if"], correct:"provided that" },
+      { q: "You can stay here ____ you don’t make noise.", options:["as long as","unless","in case","because"], correct:"as long as" },
+      { q: "They won’t start the game ____ the referee arrives.", options:["until","unless","despite","as long as"], correct:"until" },
+      { q: "Take an umbrella ____ it rains.", options:["in case","unless","provided that","as long as"], correct:"in case" },
+      { q: "We’ll finish on time ____ nobody interrupts.", options:["provided that","unless","although","because"], correct:"provided that" },
+      { q: "I’ll call you ____ I arrive.", options:["when","unless","provided","as long as"], correct:"when" },
+      { q: "He’ll lend you the money ____ you pay him back.", options:["on condition that","unless","in case","despite"], correct:"on condition that" },
+    ]
+  },
+  {
+    name: "Round 7 — Wishes / If only (regrets & desires)",
+    topic: "Wish / If only",
+    questions: [
+      { q: "I wish I ____ more free time these days.", options:["had","have","will have","had had"], correct:"had", tip:"Wish (present) → past simple." },
+      { q: "She wishes she ____ closer to her friends.", options:["lived","lives","will live","had lived"], correct:"lived" },
+      { q: "If only he ____ so rude yesterday.", options:["hadn't been","isn't","won't be","wasn't"], correct:"hadn't been", tip:"Regret about past → past perfect." },
+      { q: "I wish it ____ raining right now.", options:["weren't","isn't","won't","hadn't"], correct:"weren't" },
+      { q: "They wish they ____ the warning earlier.", options:["had read","read","would read","have read"], correct:"had read" },
+      { q: "If only I ____ the answer to that question!", options:["knew","know","will know","had known"], correct:"knew" },
+      { q: "He wishes he ____ so much money on games.", options:["didn't spend","doesn't spend","won't spend","hadn't spent"], correct:"hadn't spent" },
+      { q: "I wish you ____ interrupting me.", options:["would stop","stop","had stopped","will stop"], correct:"would stop", tip:"Wish + would for annoying habits." },
+      { q: "If only we ____ more careful last night.", options:["had been","were","are","will be"], correct:"had been" },
+      { q: "She wishes she ____ to the party (but she didn’t).", options:["had gone","went","goes","would go"], correct:"had gone" },
+    ]
+  },
+  {
+    name: "Round 8 — Inversion (formal conditionals)",
+    topic: "Inverted conditionals",
+    questions: [
+      { q: "____ you need help, call me.", options:["Should","Had","Were","Unless"], correct:"Should", tip:"Inversion: Should you... = If you should..." },
+      { q: "____ I known earlier, I would have told you.", options:["Had","Should","Were","If"], correct:"Had" },
+      { q: "____ he to apologize, I’d forgive him.", options:["Were","Had","Should","Unless"], correct:"Were" },
+      { q: "Should you ____ any questions, email me.", options:["have","had","having","to have"], correct:"have" },
+      { q: "Had they ____ the rules, they wouldn’t have been disqualified.", options:["followed","follow","following","to follow"], correct:"followed" },
+      { q: "Were I ____ you, I’d take the offer.", options:["to be","being","am","was"], correct:"to be" },
+      { q: "Had she ____ the map, she wouldn’t have gotten lost.", options:["checked","check","checking","to check"], correct:"checked" },
+      { q: "Should it ____ tonight, the match will be postponed.", options:["rain","rains","rained","raining"], correct:"rain" },
+      { q: "Were we ____ more time, we could do it properly.", options:["to have","have","having","had"], correct:"to have" },
+      { q: "Had I ____ the truth, I might have changed my mind.", options:["known","knew","know","knowing"], correct:"known" },
+    ]
+  },
+  {
+    name: "Round 9 — “If” variations (even if, only if, in case)",
+    topic: "If variations",
+    questions: [
+      { q: "I’ll go, ____ you don’t come with me.", options:["even if","only if","in case","unless"], correct:"even if" },
+      { q: "You can enter ____ you have a ticket.", options:["only if","even if","in case","unless"], correct:"only if" },
+      { q: "Take my number ____ you need anything.", options:["in case","even if","only if","unless"], correct:"in case" },
+      { q: "I won’t forgive him ____ he apologizes sincerely.", options:["unless","even if","in case","only if"], correct:"unless" },
+      { q: "We’ll start the meeting ____ everyone arrives.", options:["once","even if","only if","unless"], correct:"once" },
+      { q: "I’ll help you ____ you promise to try.", options:["as long as","even if","in case","despite"], correct:"as long as" },
+      { q: "He’ll be upset ____ you tell him the truth.", options:["if","even if","only if","in case"], correct:"if" },
+      { q: "Don’t open the file ____ you trust the sender.", options:["unless","even if","in case","provided"], correct:"unless" },
+      { q: "I’ll call you ____ I’m late.", options:["if","only if","even if","unless"], correct:"if" },
+      { q: "Bring snacks ____ the game goes into extra time.", options:["in case","only if","even if","unless"], correct:"in case" },
+    ]
+  },
+  {
+    name: "Round 10 — Final Boss (review + tricky forms)",
+    topic: "Grand Review",
+    questions: [
+      { q: "If I ____ you, I would take a break.", options:["were","am","will be","had been"], correct:"were" },
+      { q: "If you ____ earlier, you’ll avoid the rush.", options:["leave","left","would leave","had left"], correct:"leave" },
+      { q: "If she ____ the instructions, she wouldn’t have broken it.", options:["had followed","followed","would follow","has followed"], correct:"had followed" },
+      { q: "If only I ____ that yesterday…", options:["hadn't said","don't say","won't say","didn't say"], correct:"hadn't said" },
+      { q: "You can stay here ____ you keep it quiet.", options:["as long as","unless","even if","in case"], correct:"as long as" },
+      { q: "Should you ____ any problems, let me know.", options:["have","had","having","to have"], correct:"have" },
+      { q: "If we ____ more practice, we’d be better.", options:["had","have","will have","had had"], correct:"had" },
+      { q: "If it rains, we ____ inside.", options:["will stay","stayed","would stay","stay"], correct:"will stay" },
+      { q: "If they had trained more, they ____ won.", options:["would have","will have","would","had"], correct:"would have" },
+      { q: "If you heat ice, it ____.", options:["melts","melted","will melt","would melt"], correct:"melts" },
+    ]
+  }
+];
+
+/* ==========================
+   GAME STATE
+========================== */
+const state = {
+  started: false,
+  paused: false,
+
+  score: 0,
+  streak: 0,
+
+  roundIndex: 0,      // 0..9
+  questionNumber: 1,  // 1..10 in current round
+
+  lives: 2,
+  timeLeft: 60,
+  timerId: null,
+
+  // Lifelines (one use total across whole game)
+  lifelines: {
+    fifty: false,
+    swap: false,
+    public: false
+  },
+
+  // For each round: remaining pool (indices)
+  pools: [],
+
+  // Current question object with shuffled options
+  current: null,
+
+  // Locking input after answering
+  locked: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  scorePill: $("scorePill"),
+  roundPill: $("roundPill"),
+  questionPill: $("questionPill"),
+  roundTitle: $("roundTitle"),
+  topicTag: $("topicTag"),
+  statusTag: $("statusTag"),
+
+  startBtn: $("startBtn"),
+  pauseBtn: $("pauseBtn"),
+  restartBtn: $("restartBtn"),
+
+  qIndex: $("qIndex"),
+  timerText: $("timerText"),
+  timeBar: $("timeBar"),
+  roundBar: $("roundBar"),
+
+  qText: $("qText"),
+  qHint: $("qHint"),
+  answers: $("answers"),
+
+  livesText: $("livesText"),
+  livesRow: $("livesRow"),
+  streakText: $("streakText"),
+  progressLine: $("progressLine"),
+
+  lifeline5050: $("lifeline5050"),
+  lifelineSwap: $("lifelineSwap"),
+  lifelinePublic: $("lifelinePublic"),
+  badge5050: $("badge5050"),
+  badgeSwap: $("badgeSwap"),
+  badgePublic: $("badgePublic"),
+
+  toast: $("toast"),
+  toastIcon: $("toastIcon"),
+  toastMsg: $("toastMsg"),
+
+  modal: $("modal"),
+  modalTitle: $("modalTitle"),
+  modalText: $("modalText"),
+  modalClose: $("modalClose"),
+  poll: $("poll"),
+
+  confetti: $("confetti")
+};
+
+/* ==========================
+   UTILITIES
+========================== */
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function pad2(n){ return String(n).padStart(2,"0"); }
+function fmtTime(sec){
+  sec = Math.max(0, sec|0);
+  return `${pad2(Math.floor(sec/60))}:${pad2(sec%60)}`;
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function pickRandom(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function toast(icon, html, ms=2200){
+  ui.toastIcon.textContent = icon;
+  ui.toastMsg.innerHTML = html;
+  ui.toast.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> ui.toast.classList.remove("show"), ms);
+}
+
+/* ==========================
+   AUDIO (Web Audio)
+   - SFX: click/correct/wrong/lifeline
+   - Jazz-ish background: simple swing-ish chords + bass (generated)
+========================== */
+let audio = {
+  ctx: null,
+  master: null,
+  musicGain: null,
+  sfxGain: null,
+  running: false,
+  musicTimer: null,
+  seed: 0
+};
+
+function initAudio(){
+  if(audio.ctx) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ctx.createGain();
+  master.gain.value = 0.75;
+  master.connect(ctx.destination);
+
+  const musicGain = ctx.createGain();
+  musicGain.gain.value = 0.22;
+  musicGain.connect(master);
+
+  const sfxGain = ctx.createGain();
+  sfxGain.gain.value = 0.55;
+  sfxGain.connect(master);
+
+  audio.ctx = ctx;
+  audio.master = master;
+  audio.musicGain = musicGain;
+  audio.sfxGain = sfxGain;
+}
+
+function beep(type="click"){
+  if(!audio.ctx) return;
+  const ctx = audio.ctx;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+
+  filter.type = "lowpass";
+  filter.frequency.value = 1600;
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.sfxGain);
+
+  const t = ctx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+
+  if(type==="click"){
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(520, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+0.08);
+  } else if(type==="correct"){
+    osc.type="sine";
+    osc.frequency.setValueAtTime(440, t);
+    osc.frequency.exponentialRampToValueAtTime(660, t+0.12);
+    gain.gain.exponentialRampToValueAtTime(0.16, t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+0.22);
+  } else if(type==="wrong"){
+    osc.type="sawtooth";
+    osc.frequency.setValueAtTime(240, t);
+    osc.frequency.exponentialRampToValueAtTime(150, t+0.16);
+    gain.gain.exponentialRampToValueAtTime(0.14, t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+0.28);
+    filter.frequency.setValueAtTime(900, t);
+    filter.frequency.exponentialRampToValueAtTime(420, t+0.28);
+  } else if(type==="lifeline"){
+    osc.type="square";
+    osc.frequency.setValueAtTime(330, t);
+    osc.frequency.exponentialRampToValueAtTime(880, t+0.10);
+    gain.gain.exponentialRampToValueAtTime(0.12, t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+0.18);
+  }
+
+  osc.start(t);
+  osc.stop(t+0.35);
+}
+
+function startMusic(){
+  initAudio();
+  if(audio.running) return;
+
+  const ctx = audio.ctx;
+  if(ctx.state === "suspended") ctx.resume();
+
+  audio.running = true;
+  audio.seed = (Math.random()*1e9)|0;
+
+  // simple swing: chords + bass, 90 bpm feel
+  const bpm = 90;
+  const beat = 60/bpm;
+  const bar = beat*4;
+
+  const chordProg = [
+    // "jazzy-ish": Cm7 -> F7 -> BbMaj7 -> EbMaj7 (in C minor-ish vibe)
+    [261.63, 311.13, 392.00, 466.16], // C, Eb, G, Bb
+    [174.61, 220.00, 261.63, 311.13], // F7-ish (approx voicing)
+    [233.08, 293.66, 349.23, 440.00], // BbMaj7-ish
+    [207.65, 261.63, 311.13, 392.00], // EbMaj7-ish
+  ];
+
+  function playChord(at, freqs, dur){
+    // soft chord pad
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.18, at+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+
+    // gentle filter
+    const f = ctx.createBiquadFilter();
+    f.type="lowpass";
+    f.frequency.setValueAtTime(900, at);
+    f.frequency.linearRampToValueAtTime(700, at+dur);
+
+    g.connect(f);
+    f.connect(audio.musicGain);
+
+    freqs.forEach((hz,i)=>{
+      const o = ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(hz * (i===0 ? 0.5 : 1), at);
+      o.connect(g);
+      o.start(at);
+      o.stop(at+dur+0.02);
+    });
+  }
+
+  function playBass(at, hz, dur){
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    const f = ctx.createBiquadFilter();
+
+    o.type="sine";
+    o.frequency.setValueAtTime(hz, at);
+
+    f.type="lowpass";
+    f.frequency.setValueAtTime(500, at);
+
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.22, at+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+
+    o.connect(f); f.connect(g); g.connect(audio.musicGain);
+    o.start(at); o.stop(at+dur+0.02);
+  }
+
+  // schedule loop
+  let next = ctx.currentTime + 0.05;
+  let step = 0;
+
+  audio.musicTimer = setInterval(()=>{
+    if(!audio.running) return;
+    const now = ctx.currentTime;
+    while(next < now + 0.6){
+      const chord = chordProg[step % chordProg.length];
+      // chord each bar
+      if(step % 4 === 0){
+        playChord(next, chord, bar*0.98);
+      }
+
+      // bass swing pattern on beats 1 and "and" of 2
+      const localBeat = (step % 4);
+      const root = chord[0];
+      const bassHz = root * 0.5;
+      if(localBeat === 0) playBass(next, bassHz, beat*0.35);
+      if(localBeat === 2) playBass(next + beat*0.55, bassHz*1.01, beat*0.28);
+
+      // tiny percussive "tick" (very soft)
+      const tick = ctx.createOscillator();
+      const tg = ctx.createGain();
+      tick.type="square";
+      tick.frequency.setValueAtTime(1400, next);
+      tg.gain.setValueAtTime(0.0001, next);
+      tg.gain.exponentialRampToValueAtTime(0.02, next+0.003);
+      tg.gain.exponentialRampToValueAtTime(0.0001, next+0.03);
+      tick.connect(tg); tg.connect(audio.musicGain);
+      tick.start(next); tick.stop(next+0.04);
+
+      next += beat; step++;
+    }
+  }, 120);
+
+  toast("♪", "Relaxing jazz mode: <b>ON</b>.", 1400);
+}
+
+function stopMusic(){
+  if(!audio.running) return;
+  audio.running = false;
+  clearInterval(audio.musicTimer);
+  audio.musicTimer = null;
+}
+
+/* ==========================
+   CONFETTI (tiny surprise)
+========================== */
+function confettiBurst(durationMs=1800){
+  const c = ui.confetti;
+  const ctx = c.getContext("2d");
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  ui.confetti.style.display = "block";
+
+  const pieces = Array.from({length: 140}, ()=>({
+    x: Math.random()*c.width,
+    y: -20 - Math.random()*c.height*0.2,
+    vx: (Math.random()-0.5)*5,
+    vy: 2 + Math.random()*6,
+    r: 3 + Math.random()*6,
+    a: Math.random()*Math.PI*2,
+    va: (Math.random()-0.5)*0.25,
+    life: 0
+  }));
+
+  const start = performance.now();
+  function frame(t){
+    const dt = (t - start) / durationMs;
+    ctx.clearRect(0,0,c.width,c.height);
+
+    pieces.forEach(p=>{
+      p.life += 1;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.a += p.va;
+      p.vy *= 1.002;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.a);
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      ctx.restore();
+    });
+
+    if(t - start < durationMs){
+      requestAnimationFrame(frame);
+    } else {
+      ui.confetti.style.display = "none";
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ==========================
+   GAME LOGIC
+========================== */
+function resetGame(){
+  clearInterval(state.timerId);
+  state.started = false;
+  state.paused = false;
+  state.score = 0;
+  state.streak = 0;
+  state.roundIndex = 0;
+  state.questionNumber = 1;
+  state.lives = 2;
+  state.timeLeft = 60;
+  state.timerId = null;
+  state.locked = false;
+  state.lifelines = { fifty:false, swap:false, public:false };
+
+  // build pools for each round
+  state.pools = rounds.map((r)=> r.questions.map((_,i)=>i));
+
+  ui.pauseBtn.textContent = "Pause";
+  ui.pauseBtn.disabled = true;
+  ui.startBtn.disabled = false;
+
+  updateLifelineUI();
+  renderStaticWelcome();
+  updateHUD();
+  stopMusic();
+}
+
+function renderStaticWelcome(){
+  ui.roundTitle.textContent = "Ready to play?";
+  ui.topicTag.textContent = "Press Start";
+  ui.statusTag.textContent = "2 lives per round • 3 lifelines total • 60s timer";
+
+  ui.qIndex.textContent = "Round — • Q—/10";
+  ui.qText.innerHTML = "Press <b>Start</b> to begin. Your “public” is waiting. (Probably.)";
+  ui.qHint.textContent = "Tip: Lifelines are one-use total across the whole 10 rounds. Choose wisely.";
+
+  ui.timerText.textContent = "01:00";
+  ui.timeBar.style.width = "100%";
+  ui.roundBar.style.width = "0%";
+  ui.answers.innerHTML = "";
+}
+
+function startGame(){
+  if(state.started) return;
+
+  // audio must start on user gesture
+  startMusic();
+
+  state.started = true;
+  state.paused = false;
+  ui.startBtn.disabled = true;
+  ui.pauseBtn.disabled = false;
+
+  toast("▶", "Game started. Don’t embarrass yourself in front of the public.", 2100);
+  startRound(0);
+}
+
+function startRound(idx){
+  state.roundIndex = idx;
+  state.questionNumber = 1;
+  state.lives = 2;
+  state.timeLeft = 60;
+  state.locked = false;
+
+  // reset pool if somehow empty (shouldn't happen)
+  if(state.pools[idx].length === 0){
+    state.pools[idx] = rounds[idx].questions.map((_,i)=>i);
+  }
+
+  ui.roundTitle.textContent = rounds[idx].name;
+  ui.topicTag.textContent = rounds[idx].topic;
+  ui.statusTag.textContent = "2 lives reset • 10 questions • +10 per correct";
+
+  toast("★", `Round <b>${idx+1}</b> begins. Lives reset to <b>2</b>.`, 1700);
+
+  nextQuestion();
+  updateHUD();
+}
+
+function updateHUD(){
+  ui.scorePill.textContent = state.score;
+  ui.roundPill.textContent = state.started ? `${state.roundIndex+1}/10` : "—";
+  ui.questionPill.textContent = state.started ? `${state.questionNumber}/10` : "—";
+
+  // Lives row
+  ui.livesRow.innerHTML = "";
+  for(let i=0;i<2;i++){
+    const s = document.createElement("span");
+    s.className = "heart" + (i < state.lives ? "" : " dead");
+    s.innerHTML = `
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path fill="rgba(255,77,109,.95)" d="M12 21s-7.2-4.6-9.7-9.2C.6 8.5 2.1 5.7 4.9 5.1c1.6-.3 3.2.3 4.2 1.5L12 9.7l2.9-3.1c1-1.2 2.6-1.8 4.2-1.5 2.8.6 4.3 3.4 2.6 6.7C19.2 16.4 12 21 12 21z"/>
+      </svg>`;
+    ui.livesRow.appendChild(s);
+  }
+  ui.livesText.textContent = state.lives === 2 ? "❤❤" : (state.lives===1 ? "❤" : "—");
+  ui.streakText.textContent = state.streak;
+
+  ui.progressLine.textContent = `Round ${state.started ? state.roundIndex+1 : 0}/10 • Question ${state.started ? state.questionNumber : 0}/10`;
+  const roundProgress = state.started ? ((state.roundIndex*10 + (state.questionNumber-1)) / 100) * 100 : 0;
+  ui.roundBar.style.width = `${clamp(roundProgress,0,100)}%`;
+
+  // timer
+  ui.timerText.textContent = fmtTime(state.timeLeft);
+  ui.timeBar.style.width = `${(state.timeLeft/60)*100}%`;
+
+  ui.qIndex.textContent = state.started ? `Round ${state.roundIndex+1} • Q${state.questionNumber}/10` : "Round — • Q—/10";
+}
+
+function tick(){
+  if(state.paused || !state.started) return;
+
+  state.timeLeft -= 1;
+  if(state.timeLeft <= 0){
+    state.timeLeft = 0;
+    updateHUD();
+    onTimeUp();
+    return;
+  }
+
+  // warning vibes
+  if(state.timeLeft === 10){
+    toast("⏳", "10 seconds left. Your grammar is about to be tested publicly.", 1700);
+  }
+
+  updateHUD();
+}
+
+function startTimer(){
+  clearInterval(state.timerId);
+  state.timerId = setInterval(tick, 1000);
+}
+
+function stopTimer(){
+  clearInterval(state.timerId);
+  state.timerId = null;
+}
+
+function buildQuestionObject(roundIdx, qIdx){
+  const base = rounds[roundIdx].questions[qIdx];
+  // create option objects so we can shuffle and keep correctness
+  const opts = base.options.map(txt => ({ txt, correct: txt === base.correct }));
+  const shuffled = shuffle(opts);
+  const correctIndex = shuffled.findIndex(o=>o.correct);
+  return {
+    q: base.q,
+    tip: base.tip || "",
+    options: shuffled,
+    correctIndex
+  };
+}
+
+function nextQuestion(){
+  state.locked = false;
+  state.timeLeft = 60;
+
+  const pool = state.pools[state.roundIndex];
+
+  if(pool.length === 0){
+    // should only happen if we've exhausted the pool; rebuild as fallback
+    state.pools[state.roundIndex] = rounds[state.roundIndex].questions.map((_,i)=>i);
+  }
+
+  // pick and remove one index from the pool
+  const pickPos = Math.floor(Math.random()*pool.length);
+  const qIdx = pool.splice(pickPos, 1)[0];
+
+  state.current = buildQuestionObject(state.roundIndex, qIdx);
+
+  renderQuestion();
+  updateHUD();
+  startTimer();
+}
+
+function renderQuestion(){
+  const cur = state.current;
+  ui.qText.textContent = cur.q;
+  ui.qHint.textContent = cur.tip ? `Hint: ${cur.tip}` : "Choose carefully. (Your lives are not refundable.)";
+
+  ui.answers.innerHTML = "";
+  const letters = ["A","B","C","D"];
+
+  cur.options.forEach((o, i)=>{
+    const btn = document.createElement("button");
+    btn.className = "ansBtn";
+    btn.setAttribute("data-idx", String(i));
+    btn.innerHTML = `
+      <div class="row">
+        <div class="letter">${letters[i]}</div>
+        <div class="txt">${escapeHtml(o.txt)}</div>
+      </div>
+    `;
+    btn.addEventListener("click", ()=> chooseAnswer(i, btn));
+    ui.answers.appendChild(btn);
+  });
+}
+
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function lockAnswers(){
+  state.locked = true;
+  Array.from(ui.answers.querySelectorAll("button")).forEach(b=> b.disabled = true);
+}
+
+function unlockAnswers(){
+  state.locked = false;
+  Array.from(ui.answers.querySelectorAll("button")).forEach(b=> b.disabled = false);
+}
+
+function chooseAnswer(idx, btn){
+  if(!state.started || state.paused || state.locked) return;
+
+  beep("click");
+  lockAnswers();
+  stopTimer();
+
+  const cur = state.current;
+  const correct = (idx === cur.correctIndex);
+
+  // highlight
+  const buttons = Array.from(ui.answers.querySelectorAll("button"));
+  const correctBtn = buttons[cur.correctIndex];
+
+  if(correct){
+    btn.classList.add("correct");
+    beep("correct");
+    state.score += 10;
+    state.streak += 1;
+
+    toast("✅", `Correct. Score <b>+10</b>. Your conditional skills are… annoyingly good.`, 1800);
+
+    setTimeout(()=> advanceAfterAnswer(true), 700);
+  } else {
+    btn.classList.add("wrong");
+    correctBtn.classList.add("correct");
+    beep("wrong");
+    state.lives -= 1;
+    state.streak = 0;
+
+    toast("💀", `Wrong. You lose a life. Remaining lives: <b>${state.lives}</b>.`, 2000);
+
+    setTimeout(()=> advanceAfterAnswer(false), 850);
+  }
+
+  updateHUD();
+}
+
+function onTimeUp(){
+  if(state.locked) return;
+  lockAnswers();
+  beep("wrong");
+
+  state.lives -= 1;
+  state.streak = 0;
+
+  // reveal correct
+  const buttons = Array.from(ui.answers.querySelectorAll("button"));
+  if(state.current){
+    const correctBtn = buttons[state.current.correctIndex];
+    if(correctBtn) correctBtn.classList.add("correct");
+  }
+
+  toast("⏰", `Time’s up. Life lost. Remaining lives: <b>${state.lives}</b>.`, 2200);
+  updateHUD();
+
+  setTimeout(()=> advanceAfterAnswer(false), 850);
+}
+
+function advanceAfterAnswer(wasCorrect){
+  if(state.lives <= 0){
+    // Round failed
+    endRound(false);
+    return;
+  }
+
+  if(state.questionNumber >= 10){
+    // Round completed
+    endRound(true);
+    return;
+  }
+
+  // next question
+  state.questionNumber += 1;
+  nextQuestion();
+}
+
+function endRound(passed){
+  stopTimer();
+  lockAnswers();
+
+  const r = state.roundIndex + 1;
+
+  if(passed){
+    toast("🏁", `Round <b>${r}</b> completed! Nice. You survived that grammatical jungle.`, 2600);
+    confettiBurst(900);
+
+    setTimeout(()=>{
+      if(state.roundIndex >= 9){
+        // game completed
+        finishGame();
+      } else {
+        startRound(state.roundIndex + 1);
+      }
+    }, 1100);
+
+  } else {
+    // failed round (out of lives)
+    toast("🧯", `Round <b>${r}</b> failed. Out of lives. Try again—your “public” is judging.`, 3200);
+    ui.qText.textContent = `Round ${r} ended. You ran out of lives.`;
+    ui.qHint.textContent = "Hit Restart to try again, or Start to replay from the beginning.";
+    ui.pauseBtn.disabled = true;
+    ui.startBtn.disabled = false;
+    state.started = false; // allow restarting via Start (fresh run)
+  }
+
+  updateHUD();
+}
+
+function finishGame(){
+  state.started = false;
+  ui.pauseBtn.disabled = true;
+  ui.startBtn.disabled = false;
+
+  confettiBurst(1800);
+  toast("👑", `You passed the game! <b>CONDITIONALIRIE STATUS UNLOCKED</b> 🏆`, 4000);
+
+  ui.roundTitle.textContent = "YOU DID IT — CONDITIONALIRIE!";
+  ui.topicTag.textContent = "All 10 rounds cleared";
+  ui.statusTag.textContent = "Extra special congrats. Seriously.";
+
+  ui.qText.innerHTML = `
+    <b>Congratulations!</b> You completed all <b>10 rounds</b> (100 questions).
+    <br><br>
+    Final Score: <b>${state.score}</b>
+    <br>
+    Now go flex that conditional mastery like it’s a Champions League trophy.
+  `;
+  ui.qHint.textContent = "Restart if you want a new randomized order (questions stay unique per round).";
+  ui.answers.innerHTML = "";
+  stopMusic();
+}
+
+/* ==========================
+   LIFELINES (3 total, each once)
+========================== */
+function updateLifelineUI(){
+  const set = (btn, badge, used)=>{
+    btn.classList.toggle("used", used);
+    badge.textContent = used ? "USED" : "AVAILABLE";
+    btn.disabled = used || !state.started || state.paused || state.locked;
+  };
+  set(ui.lifeline5050, ui.badge5050, state.lifelines.fifty);
+  set(ui.lifelineSwap, ui.badgeSwap, state.lifelines.swap);
+  set(ui.lifelinePublic, ui.badgePublic, state.lifelines.public);
+}
+
+function use5050(){
+  if(state.lifelines.fifty || !state.started || state.paused || state.locked) return;
+  state.lifelines.fifty = true;
+  beep("lifeline");
+  toast("🎲", "50:50 used. Two wrong options removed.", 1800);
+
+  const buttons = Array.from(ui.answers.querySelectorAll("button"));
+  const wrong = buttons
+    .map((b,i)=>({b,i}))
+    .filter(x=> x.i !== state.current.correctIndex);
+
+  // remove 2 random wrong
+  const toRemove = shuffle(wrong).slice(0,2);
+  toRemove.forEach(x=>{
+    x.b.disabled = true;
+    x.b.style.opacity = "0.28";
+    x.b.style.filter = "grayscale(1)";
+  });
+
+  updateLifelineUI();
+}
+
+function useSwap(){
+  if(state.lifelines.swap || !state.started || state.paused || state.locked) return;
+  state.lifelines.swap = true;
+  beep("lifeline");
+
+  // Swap with another remaining question in this round
+  const roundIdx = state.roundIndex;
+  const pool = state.pools[roundIdx];
+
+  if(pool.length === 0){
+    toast("🤷", "No more questions left to swap with. (Yeah… rare.)", 2200);
+    updateLifelineUI();
+    return;
+  }
+
+  // Put current question back into pool? We don't know its original index now.
+  // So instead: we just swap with a fresh one from remaining pool.
+  // The discarded question will simply not appear (still unique asked questions).
+  // This keeps gameplay smooth and avoids duplicates in your answered set.
+  state.timeLeft = 60;
+  stopTimer();
+
+  const pickPos = Math.floor(Math.random()*pool.length);
+  const qIdx = pool.splice(pickPos, 1)[0];
+  state.current = buildQuestionObject(roundIdx, qIdx);
+
+  toast("🔁", "Question swapped. New question loaded.", 1800);
+  renderQuestion();
+  updateHUD();
+  startTimer();
+
+  updateLifelineUI();
+}
+
+function usePublic(){
+  if(state.lifelines.public || !state.started || state.paused || state.locked) return;
+  state.lifelines.public = true;
+  beep("lifeline");
+
+  // generate poll biased toward correct
+  const correct = state.current.correctIndex;
+  const base = 58 + Math.floor(Math.random()*28); // 58..85
+  let remaining = 100 - base;
+
+  // distribute remaining among 3 wrong
+  const parts = [0,0,0];
+  for(let i=0;i<remaining;i++){
+    parts[Math.floor(Math.random()*3)]++;
+  }
+
+  const perc = [0,0,0,0];
+  perc[correct] = base;
+  let w = 0;
+  for(let i=0;i<4;i++){
+    if(i===correct) continue;
+    perc[i] = parts[w++];
+  }
+
+  ui.modalTitle.textContent = "Ask the Public";
+  ui.modalText.innerHTML = `Public poll results for this question (they sound confident… suspiciously).`;
+  ui.poll.innerHTML = "";
+
+  const letters = ["A","B","C","D"];
+  for(let i=0;i<4;i++){
+    const row = document.createElement("div");
+    row.className = "pollRow";
+    row.innerHTML = `
+      <div class="pl">${letters[i]}</div>
+      <div class="pb"><i></i></div>
+      <div class="pp">${perc[i]}%</div>
+    `;
+    ui.poll.appendChild(row);
+  }
+
+  ui.modal.classList.add("show");
+
+  // animate bars
+  setTimeout(()=>{
+    const bars = Array.from(ui.poll.querySelectorAll(".pb i"));
+    bars.forEach((bar, i)=> bar.style.width = `${perc[i]}%`);
+  }, 80);
+
+  toast("📣", "Public consulted. They might actually be right for once.", 2000);
+  updateLifelineUI();
+}
+
+/* ==========================
+   PAUSE / RESUME
+========================== */
+function togglePause(){
+  if(!state.started) return;
+
+  state.paused = !state.paused;
+
+  if(state.paused){
+    stopTimer();
+    lockAnswers();
+    ui.pauseBtn.textContent = "Resume";
+    toast("⏸", "Paused. The public is taking a snack break.", 1500);
+  } else {
+    unlockAnswers();
+    startTimer();
+    ui.pauseBtn.textContent = "Pause";
+    toast("▶", "Resumed. Back to conditional suffering.", 1500);
+  }
+
+  updateLifelineUI();
+  updateHUD();
+}
+
+/* ==========================
+   EVENTS
+========================== */
+ui.startBtn.addEventListener("click", ()=>{
+  beep("click");
+  startGame();
+  updateLifelineUI();
+});
+
+ui.pauseBtn.addEventListener("click", ()=>{
+  beep("click");
+  togglePause();
+});
+
+ui.restartBtn.addEventListener("click", ()=>{
+  beep("click");
+  toast("♻", "Restarted. Fresh run, same pressure.", 1600);
+  resetGame();
+});
+
+ui.lifeline5050.addEventListener("click", use5050);
+ui.lifelineSwap.addEventListener("click", useSwap);
+ui.lifelinePublic.addEventListener("click", usePublic);
+
+ui.modalClose.addEventListener("click", ()=>{
+  beep("click");
+  ui.modal.classList.remove("show");
+});
+ui.modal.addEventListener("click", (e)=>{
+  if(e.target === ui.modal){
+    beep("click");
+    ui.modal.classList.remove("show");
+  }
+});
+
+// keep confetti canvas sized
+window.addEventListener("resize", ()=>{
+  ui.confetti.width = window.innerWidth;
+  ui.confetti.height = window.innerHeight;
+});
+
+/* ==========================
+   INIT
+========================== */
+resetGame();
+updateLifelineUI();
+</script>
+</body>
+</html>
